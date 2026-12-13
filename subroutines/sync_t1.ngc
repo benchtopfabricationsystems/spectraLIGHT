@@ -1,0 +1,7 @@
+o<sync_t1> sub
+M64 P1
+G4 P0.05
+M65 P1
+M61 Q1
+o<sync_t1> endsub
+M2
