@@ -3,6 +3,7 @@ component ratchet_atc "8-station unidirectional ratchet turret controller";
 pin in  s32   pocket_number  "Requested tool pocket (1..8)";
 pin in  bit   enable         "Start tool change (rising edge)";
 pin io  s32   sync_pocket    "Set 1..8 to sync current pocket without moving";
+pin in  bit   sync_t1        "Pulse HIGH to sync current pocket to 1";
 pin in  float pos_fb         "Position feedback from stepgen";
 pin out float pos_cmd        "Position command to stepgen (deg)";
 pin out bit   ready          "HIGH when idle / tool change complete";
@@ -36,6 +37,12 @@ FUNCTION(_) {
         ready = 1;
         state = 0;
         init_done = 1;
+    }
+
+    if (sync_t1 && state == 0) {
+        current_pocket = 1;
+        pos_cmd = pos_fb;
+        nominal_pos = pos_fb;
     }
 
     if (sync_pocket >= 1 && sync_pocket <= 8 && state == 0) {
