@@ -11,12 +11,12 @@ pin out s32   current_pocket "Active turret pocket (1..8)";
 pin out s32   state          "0=idle, 1=fwd, 2=dwell, 3=rev_lock";
 
 param rw float deg_per_station = 45.0  "Degrees per turret station";
-param rw float overshoot_deg   = 3.0   "Forward overshoot past pawl (deg)";
-param rw float reverse_deg     = 3.5   "Reverse lock travel (deg)";
-param rw float dwell_time      = 0.05  "Pause before reverse lock (sec)";
+param rw float overshoot_deg   = 4.2   "Forward overshoot past pawl (deg)";
+param rw float reverse_deg     = 4.7   "Reverse lock travel (deg)";
+param rw float dwell_time      = 0.12  "Pause before reverse lock (sec)";
 param rw float fwd_vel         = 80.0  "Forward index speed (deg/s)";
 param rw float lock_vel        = 6.0   "Reverse lock speed (deg/s)";
-param rw float accel           = 350.0 "Forward accel/decel (deg/s^2)";
+param rw float accel           = 220.0 "Forward accel/decel (deg/s^2)";
 
 variable int   prev_enable = 0;
 variable int   init_done   = 0;
