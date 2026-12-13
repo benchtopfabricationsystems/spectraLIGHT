@@ -19,6 +19,7 @@ param rw float accel           = 350.0 "Forward accel/decel (deg/s^2)";
 
 variable int   prev_enable = 0;
 variable int   init_done   = 0;
+variable float nominal_pos = 0.0;
 variable float target_pos  = 0.0;
 variable float cur_vel     = 0.0;
 variable float timer       = 0.0;
@@ -30,6 +31,7 @@ license "GPL";
 FUNCTION(_) {
     if (!init_done) {
         pos_cmd = pos_fb;
+        nominal_pos = pos_fb;
         current_pocket = 1;
         ready = 1;
         state = 0;
@@ -39,6 +41,7 @@ FUNCTION(_) {
     if (sync_pocket >= 1 && sync_pocket <= 8 && state == 0) {
         current_pocket = sync_pocket;
         pos_cmd = pos_fb;
+        nominal_pos = pos_fb;
         sync_pocket = 0;
     }
 
@@ -49,7 +52,8 @@ FUNCTION(_) {
             if (req >= 1 && req <= 8 && req != current_pocket) {
                 int stations = req - current_pocket;
                 if (stations < 0) stations += 8;
-                target_pos = pos_cmd + (stations * deg_per_station) + overshoot_deg;
+                nominal_pos += stations * deg_per_station;
+                target_pos = nominal_pos + overshoot_deg;
                 cur_vel = 0.0;
                 ready = 0;
                 state = 1;
@@ -75,7 +79,7 @@ FUNCTION(_) {
     } else if (state == 2) {
         timer -= fperiod;
         if (timer <= 0.0) {
-            target_pos = pos_cmd - reverse_deg;
+            target_pos = nominal_pos + overshoot_deg - reverse_deg;
             state = 3;
         }
     } else if (state == 3) {
