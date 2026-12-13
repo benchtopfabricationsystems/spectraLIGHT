@@ -15,3 +15,4 @@ set ::ffmts
 set ::ifmts 
 set ::alwaysOnTop 0
 set ::autoSaveWatchlist 1
+# auto-sync test
