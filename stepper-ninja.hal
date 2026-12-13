@@ -81,3 +81,4 @@ net atc-pocket-flt <= motion.analog-out-00  => atc-pocket-conv.in
 net atc-pocket-s32 <= atc-pocket-conv.out   => ratchet-atc.0.pocket-number
 net atc-start      <= motion.digital-out-00 => ratchet-atc.0.enable
 net atc-ready      <= ratchet-atc.0.ready   => motion.digital-in-00
+net atc-sync-t1    <= motion.digital-out-01 => ratchet-atc.0.sync-t1
