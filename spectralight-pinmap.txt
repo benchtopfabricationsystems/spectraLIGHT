@@ -1,0 +1,118 @@
+================================================================================
+PICOCARRIER — FINAL GROUND TRUTH PINMAP & HARDWARE REFERENCE
+================================================================================
+System: Light Machines spectraLIGHT Turning Center CNC Lathe Retrofit
+Host: Orange Pi Zero 2W (2GB, Allwinner H618) + Official 24-pin Ethernet HAT
+Carrier PCB: PicoCarrier (KiCad 10.0.8 | 54 nets, 184 tracks, 11 vias, 0 unrouted)
+MCU: Raspberry Pi Pico (A1, RP2040)
+Ethernet Module: W5500-Lite + RJ45 (U1)
+Level Shifters: 2x BSS138 4-Channel Logic Level Shifters (U2, U3)
+Breakout Interface: DB25 Female Screw-Terminal Plug -> BL-MACH-V1.1 (HY-JK02-M)
+================================================================================
+
+--------------------------------------------------------------------------------
+1. RASPBERRY PI PICO (A1) COMPLETE 40-PIN ALLOCATION
+--------------------------------------------------------------------------------
+Orientation: Micro-USB port at TOP (North), looking down at the RP2040 chip.
+Left Edge: Physical Pins 1–20 (Top to Bottom)
+Right Edge: Physical Pins 40–21 (Top to Bottom)
+
+[LEFT EDGE: PINS 1–20]
+Pin 01 | GP0         | SP_EN          | OUT | J2 Pin 1 -> DB25 Pin 17 (Spindle Relay / Enable)
+Pin 02 | GP1         | SP_PWM         | OUT | J2 Pin 2 -> DB25 Pin 1 (Spindle 0-10V Speed PWM)
+Pin 03 | GND         | GND            | GND | Global GND pour & H1-H4 mounting holes
+Pin 04 | GP2         | X_STEP         | OUT | J2 Pin 3 -> DB25 Pin 2 (X-Axis Step / XCLK)
+Pin 05 | GP3         | X_DIR          | OUT | J3 Pin 1 -> DB25 Pin 3 (X-Axis Dir / XDIR)
+Pin 06 | GP4         | Z_STEP         | OUT | J3 Pin 2 -> DB25 Pin 4 (Z-Axis Step / YCLK)
+Pin 07 | GP5         | Z_DIR          | OUT | J3 Pin 3 -> DB25 Pin 5 (Z-Axis Dir / YDIR)
+Pin 08 | GND         | GND            | GND | Global GND pour
+Pin 09 | GP6         | ATC_STEP       | OUT | J4 Pin 1 -> DB25 Pin 8 (Turret ATC Step / ACLK)
+Pin 10 | GP7         | ATC_DIR        | OUT | J4 Pin 2 -> DB25 Pin 9 (Turret ATC Dir / ADIR)
+Pin 11 | GP8         | X_LIMIT        | IN  | U3 LV1 <- HV1 <- J7 (X_LIMIT_DB25 / DB25 P11)
+Pin 12 | GP9         | Z_LIMIT        | IN  | U3 LV2 <- HV2 <- J7 (Z_LIMIT_DB25 / DB25 P12)
+Pin 13 | GND         | GND            | GND | Global GND pour
+Pin 14 | GP10        | ATC_HOME       | IN  | U3 LV3 <- HV3 <- J7 (ATC_HOME_DB25 / DB25 P13)
+Pin 15 | GP11        | E_STOP         | IN  | U3 LV4 <- HV4 <- J7 (E_STOP_DB25 / DB25 P10)
+Pin 16 | GP12        | SP_ENC_A       | IN  | U2 LV1 <- HV1 <- J6 (Spindle Encoder Ch A)
+Pin 17 | GP13        | SP_ENC_B       | IN  | U2 LV2 <- HV2 <- J6 (Spindle Encoder Ch B)
+Pin 18 | GND         | GND            | GND | Global GND pour
+Pin 19 | GP14        | CYCLE_STRT     | IN  | J5 Pin 1 (Front Panel Cycle Start, active-low)
+Pin 20 | GP15        | FEED_HOLD      | IN  | J5 Pin 2 (Front Panel Feed Hold, active-low)
+
+[RIGHT EDGE: PINS 21–40]
+Pin 21 | GP16        | MISO           | SPI | U1 (W5500-Lite) MISO
+Pin 22 | GP17        | CS             | SPI | U1 (W5500-Lite) CS / SCS
+Pin 23 | GND         | GND            | GND | Global GND pour
+Pin 24 | GP18        | SCLK           | SPI | U1 (W5500-Lite) SCLK / SCK
+Pin 25 | GP19        | MOSI           | SPI | U1 (W5500-Lite) MOSI
+Pin 26 | GP20        | RST            | SPI | U1 (W5500-Lite) RST / nRESET
+Pin 27 | GP21        | INT            | SPI | U1 (W5500-Lite) INT / nINT (Required)
+Pin 28 | GND         | GND            | GND | Global GND pour
+Pin 29 | GP22        | CYCLE_STRT_BTN | NC  | Unconnected (x) on schematic
+Pin 30 | RUN         | —              | NC  | Unconnected (x) on schematic
+Pin 31 | GPIO26_ADC0 | —              | NC  | Unconnected (x) on schematic
+Pin 32 | GPIO27_ADC1 | —              | NC  | Unconnected (x) on schematic
+Pin 33 | AGND        | —              | NC  | Unconnected (x) on schematic
+Pin 34 | GPIO28_ADC2 | —              | NC  | Unconnected (x) on schematic
+Pin 35 | ADC_VREF    | —              | NC  | Unconnected (x) on schematic
+Pin 36 | 3V3         | 3V3 / +3V3     | PWR | 3.3V Logic Rail to U1 (W5500), U2, and U3
+Pin 37 | 3V3_EN      | —              | NC  | Unconnected (x) on schematic
+Pin 38 | GND         | GND            | GND | Global GND pour
+Pin 39 | VSYS        | +5V            | PWR | J1 Pin 1 (MAIN POWER IN +5V)
+Pin 40 | VBUS        | —              | NC  | Unconnected (x) on schematic
+
+--------------------------------------------------------------------------------
+2. CARRIER BOARD TERMINALS, LEVEL SHIFTERS & MODULES
+--------------------------------------------------------------------------------
+- J1 (MAIN POWER IN, 1x2):
+    Pin 1: +5V (feeds Pico Pin 39 VSYS & 5V HV rail for U2/U3)
+    Pin 2: GND
+- J2 (PICO TO DB25 3.3V OUT, 1x3):
+    Pin 1: SP_EN   (GP0)  -> DB25 Pin 17 (Spindle Relay)
+    Pin 2: SP_PWM  (GP1)  -> DB25 Pin 1  (Spindle 0-10V PWM)
+    Pin 3: X_STEP  (GP2)  -> DB25 Pin 2  (X-Axis Step)
+- J3 (PICO TO DB25 3.3V OUT, 1x3):
+    Pin 1: X_DIR   (GP3)  -> DB25 Pin 3  (X-Axis Dir)
+    Pin 2: Z_STEP  (GP4)  -> DB25 Pin 4  (Z-Axis Step)
+    Pin 3: Z_DIR   (GP5)  -> DB25 Pin 5  (Z-Axis Dir)
+- J4 (PICO TO DB25 3.3V OUT, 1x3):
+    Pin 1: ATC_STEP (GP6) -> DB25 Pin 8  (Turret ATC Step)
+    Pin 2: ATC_DIR  (GP7) -> DB25 Pin 9  (Turret ATC Dir)
+    Pin 3: GND            -> DB25 Pins 18-25 (PCGND)
+- J5 (FRONT PANEL BUTTONS, 1x3):
+    Pin 1: CYCLE_STRT (GP14)
+    Pin 2: FEED_HOLD  (GP15)
+    Pin 3: GND
+- J6 (SPINDLE ENCODER TO PICO, 2x 1x2):
+    ENC PWR (+5V), ENC GND (GND), ENC A (to U2 HV1), ENC B (to U2 HV2)
+- J7 (DB25 TO PICO 5V IN):
+    X_LIMIT_DB25  (DB25 P11 -> U3 HV1 -> LV1 -> GP8)
+    Z_LIMIT_DB25  (DB25 P12 -> U3 HV2 -> LV2 -> GP9)
+    ATC_HOME_DB25 (DB25 P13 -> U3 HV3 -> LV3 -> GP10)
+    E_STOP_DB25   (DB25 P10 -> U3 HV4 -> LV4 -> GP11)
+    DB25_GND      (DB25 Pins 18-25 -> GND)
+- U1 (W5500-Lite Ethernet Module):
+    Left Row:  GND, GND, MOSI (GP19), SCLK (GP18), CS (GP17), INT (GP21)
+    Right Row: GND, 3V3, 3V3, NC, RST (GP20), MISO (GP16)
+- U2 (BSS138 4ch Level Shifter — Spindle Encoder):
+    LV1=GP12 (SP_ENC_A), LV2=GP13 (SP_ENC_B), LV3/LV4=NC | 3V3 / 5V / GND
+- U3 (BSS138 4ch Level Shifter — DB25 5V Inputs):
+    LV1=GP8 (X_LIMIT), LV2=GP9 (Z_LIMIT), LV3=GP10 (ATC_HOME), LV4=GP11 (E_STOP)
+- H1–H4 (MountingHole_Pad): Tied to global GND pour
+
+--------------------------------------------------------------------------------
+3. STEPPER-NINJA & LINUXCNC HAL PIN TARGETS
+--------------------------------------------------------------------------------
+Spindle Enable Relay  | GP0  | stepgen-ninja.0.gpio.0.out (or .out.0)
+Spindle Speed PWM     | GP1  | stepgen-ninja.0.pwm.0.{duty,enable}
+X-Axis Step / Dir     | GP2 / GP3   | stepgen-ninja.0.stepgen.0.{command,feedback,enable}
+Z-Axis Step / Dir     | GP4 / GP5   | stepgen-ninja.0.stepgen.1.{command,feedback,enable}
+Turret ATC Step / Dir | GP6 / GP7   | stepgen-ninja.0.stepgen.2.{command,feedback,enable}
+X-Axis Limit / Home   | GP8  | stepgen-ninja.0.gpio.8.in (or .in-not)
+Z-Axis Limit / Home   | GP9  | stepgen-ninja.0.gpio.9.in (or .in-not)
+Turret ATC Home       | GP10 | stepgen-ninja.0.gpio.10.in (or .in-not)
+E-Stop Input          | GP11 | stepgen-ninja.0.gpio.11.in (or .in-not)
+Spindle Encoder A / B | GP12 / GP13 | stepgen-ninja.0.encoder.0.{position,velocity-rps,count}
+Cycle Start Button    | GP14 | stepgen-ninja.0.gpio.14.in-not -> halui.program.{run,resume}
+Feed Hold Button      | GP15 | stepgen-ninja.0.gpio.15.in-not -> halui.program.pause
+================================================================================
