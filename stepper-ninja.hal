@@ -1,0 +1,69 @@
+loadrt [KINS]KINEMATICS
+loadrt [EMCMOT]EMCMOT base_period_nsec=0 servo_period_nsec=[EMCMOT]SERVO_PERIOD num_joints=[KINS]JOINTS
+loadrt stepgen-ninja ip_address="192.168.0.177:8888"
+
+addf stepgen-ninja.0.watchdog-process servo-thread
+addf stepgen-ninja.0.process-recv     servo-thread
+addf motion-command-handler           servo-thread
+addf motion-controller                servo-thread
+addf stepgen-ninja.0.process-send     servo-thread
+
+# E-Stop Loop (Hardware E-Stop on GP11 via U3/J7)
+# Uncomment the hardware line once the NC E-Stop switch is wired to J7
+net estop-out <= iocontrol.0.user-enable-out
+net estop-out => iocontrol.0.emc-enable-in
+# net estop-ext <= stepgen-ninja.0.input.gp11
+
+# Joint 0: X Axis (GP2 Step, GP3 Dir)
+setp stepgen-ninja.0.stepgen.0.step-scale [JOINT_0]STEP_SCALE
+setp stepgen-ninja.0.stepgen.0.mode       0
+net xpos-cmd <= joint.0.motor-pos-cmd  => stepgen-ninja.0.stepgen.0.command
+net xpos-fb  <= stepgen-ninja.0.stepgen.0.feedback => joint.0.motor-pos-fb
+net xenable  <= joint.0.amp-enable-out => stepgen-ninja.0.stepgen.0.enable
+
+# Joint 1: Z Axis (GP4 Step, GP5 Dir)
+setp stepgen-ninja.0.stepgen.1.step-scale [JOINT_1]STEP_SCALE
+setp stepgen-ninja.0.stepgen.1.mode       0
+net zpos-cmd <= joint.1.motor-pos-cmd  => stepgen-ninja.0.stepgen.1.command
+net zpos-fb  <= stepgen-ninja.0.stepgen.1.feedback => joint.1.motor-pos-fb
+net zenable  <= joint.1.amp-enable-out => stepgen-ninja.0.stepgen.1.enable
+
+# Joint 2: Turret ATC (GP6 Step, GP7 Dir)
+setp stepgen-ninja.0.stepgen.2.step-scale [JOINT_2]STEP_SCALE
+setp stepgen-ninja.0.stepgen.2.mode       0
+net apos-cmd <= joint.2.motor-pos-cmd  => stepgen-ninja.0.stepgen.2.command
+net apos-fb  <= stepgen-ninja.0.stepgen.2.feedback => joint.2.motor-pos-fb
+net aenable  <= joint.2.amp-enable-out => stepgen-ninja.0.stepgen.2.enable
+
+# Limits & Homing Inputs (GP8 X_LIMIT, GP9 Z_LIMIT, GP10 ATC_HOME)
+# Uncomment once physical switches are wired to J7 / U3 (use -not if NC switches read inverted)
+# net home-x   <= stepgen-ninja.0.input.gp8  => joint.0.home-sw-in joint.0.neg-lim-sw-in joint.0.pos-lim-sw-in
+# net home-z   <= stepgen-ninja.0.input.gp9  => joint.1.home-sw-in joint.1.neg-lim-sw-in joint.1.pos-lim-sw-in
+# net home-atc <= stepgen-ninja.0.input.gp10 => joint.2.home-sw-in
+
+# Spindle Speed PWM (GP1, 0 - 2500 RPM mapped to 0 - 4096) & Relay Enable (GP0)
+loadrt scale names=spindle-scale
+loadrt conv_float_u32 names=pwm-conv
+addf spindle-scale servo-thread
+addf pwm-conv      servo-thread
+setp spindle-scale.gain   1.6384
+setp spindle-scale.offset 0
+net spindle-cmd-rpm <= spindle.0.speed-out-abs => spindle-scale.in
+net spindle-pwm-flt <= spindle-scale.out       => pwm-conv.in
+net spindle-pwm-u32 <= pwm-conv.out            => stepgen-ninja.0.pwm.0.duty
+net spindle-on      <= spindle.0.on            => stepgen-ninja.0.pwm.0.enable stepgen-ninja.0.output.gp0
+
+# Spindle Quadrature Encoder Feedback (GP12 Ch A, GP13 Ch B via U2/J6)
+setp stepgen-ninja.0.encoder.0.scale 100.0
+net spindle-revs     <= stepgen-ninja.0.encoder.0.position     => spindle.0.revs
+net spindle-vel-rps  <= stepgen-ninja.0.encoder.0.velocity-rps => spindle.0.speed-in
+net spindle-at-speed => spindle.0.at-speed
+sets spindle-at-speed true
+
+# Front Panel Buttons (GP14 Cycle Start, GP15 Feed Hold via J5, active-low)
+net btn-cycle-start <= stepgen-ninja.0.input.gp14-not => halui.program.run
+net btn-feed-hold   <= stepgen-ninja.0.input.gp15-not => halui.program.pause
+
+# Tool Change Loopback
+net tool-change  <= iocontrol.0.tool-change  => iocontrol.0.tool-changed
+net tool-prepare <= iocontrol.0.tool-prepare => iocontrol.0.tool-prepared

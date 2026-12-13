@@ -1,0 +1,8 @@
+T1 P1 X0.0 Z0.0 D0.03125 ;Station 1 - Profiling Tool
+T2 P2 X0.0 Z0.0 D0.03125 ;Station 2 - Facing Tool
+T3 P3 X0.0 Z0.0 D0.06250 ;Station 3 - Parting Tool
+T4 P4 X0.0 Z0.0 D0.03125 ;Station 4
+T5 P5 X0.0 Z0.0 D0.03125 ;Station 5
+T6 P6 X0.0 Z0.0 D0.03125 ;Station 6
+T7 P7 X0.0 Z0.0 D0.03125 ;Station 7
+T8 P8 X0.0 Z0.0 D0.03125 ;Station 8

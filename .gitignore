@@ -1,0 +1,6 @@
+*.var
+*.var.bak
+*.bak*
+linuxcnc.nml
+position.txt
+nc_files/

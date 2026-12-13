@@ -1,0 +1,46 @@
+o<toolchange> sub
+
+#<cur_tool> = #<_current_tool>
+#<new_tool> = #<_selected_tool>
+
+o100 if [#<new_tool> LT 1 OR #<new_tool> GT 8]
+    (abort, Invalid tool number requested: must be 1 to 8)
+o100 endif
+
+o105 if [#<new_tool> EQ #<cur_tool>]
+    o<toolchange> return
+o105 endif
+
+o110 if [#<cur_tool> LT 1]
+    #<cur_tool> = 1
+o110 endif
+
+; --- Tuning Parameters ---
+#<deg_per_station> = 45.0
+#<overshoot_deg>   = 3.0
+#<reverse_deg>     = 3.45
+#<fwd_feed>        = 4800
+#<lock_feed>       = 360
+
+#<stations> = [#<new_tool> - #<cur_tool>]
+o120 if [#<stations> LT 0]
+    #<stations> = [#<stations> + 8]
+o120 endif
+
+#<fwd_move> = [[#<stations> * #<deg_per_station>] + #<overshoot_deg>]
+
+M5
+G91
+G61
+G1 A#<fwd_move> F#<fwd_feed>
+G4 P0.05
+G1 A[-#<reverse_deg>] F#<lock_feed>
+G90
+G64
+
+M61 Q#<new_tool>
+#<nominal_deg> = [[#<new_tool> - 1] * #<deg_per_station>]
+G10 L20 P0 A#<nominal_deg>
+
+o<toolchange> endsub
+M2
