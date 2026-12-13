@@ -1,0 +1,92 @@
+component ratchet_atc "8-station unidirectional ratchet turret controller";
+
+pin in  s32   pocket_number  "Requested tool pocket (1..8)";
+pin in  bit   enable         "Start tool change (rising edge)";
+pin io  s32   sync_pocket    "Set 1..8 to sync current pocket without moving";
+pin in  float pos_fb         "Position feedback from stepgen";
+pin out float pos_cmd        "Position command to stepgen (deg)";
+pin out bit   ready          "HIGH when idle / tool change complete";
+pin out s32   current_pocket "Active turret pocket (1..8)";
+pin out s32   state          "0=idle, 1=fwd, 2=dwell, 3=rev_lock";
+
+param rw float deg_per_station = 45.0  "Degrees per turret station";
+param rw float overshoot_deg   = 3.0   "Forward overshoot past pawl (deg)";
+param rw float reverse_deg     = 3.5   "Reverse lock travel (deg)";
+param rw float dwell_time      = 0.05  "Pause before reverse lock (sec)";
+param rw float fwd_vel         = 80.0  "Forward index speed (deg/s)";
+param rw float lock_vel        = 6.0   "Reverse lock speed (deg/s)";
+param rw float accel           = 350.0 "Forward accel/decel (deg/s^2)";
+
+variable int   prev_enable = 0;
+variable int   init_done   = 0;
+variable float target_pos  = 0.0;
+variable float cur_vel     = 0.0;
+variable float timer       = 0.0;
+
+function _;
+license "GPL";
+;;
+
+FUNCTION(_) {
+    if (!init_done) {
+        pos_cmd = pos_fb;
+        current_pocket = 1;
+        ready = 1;
+        state = 0;
+        init_done = 1;
+    }
+
+    if (sync_pocket >= 1 && sync_pocket <= 8 && state == 0) {
+        current_pocket = sync_pocket;
+        pos_cmd = pos_fb;
+        sync_pocket = 0;
+    }
+
+    if (state == 0) {
+        ready = 1;
+        if (enable && !prev_enable) {
+            int req = pocket_number;
+            if (req >= 1 && req <= 8 && req != current_pocket) {
+                int stations = req - current_pocket;
+                if (stations < 0) stations += 8;
+                target_pos = pos_cmd + (stations * deg_per_station) + overshoot_deg;
+                cur_vel = 0.0;
+                ready = 0;
+                state = 1;
+            }
+        }
+    } else if (state == 1) {
+        float rem = target_pos - pos_cmd;
+        float stop_dist = (cur_vel * cur_vel) / (2.0 * accel);
+        if (rem <= stop_dist) {
+            cur_vel -= accel * fperiod;
+            if (cur_vel < 5.0) cur_vel = 5.0;
+        } else {
+            cur_vel += accel * fperiod;
+            if (cur_vel > fwd_vel) cur_vel = fwd_vel;
+        }
+        pos_cmd += cur_vel * fperiod;
+        if (pos_cmd >= target_pos) {
+            pos_cmd = target_pos;
+            cur_vel = 0.0;
+            timer = dwell_time;
+            state = 2;
+        }
+    } else if (state == 2) {
+        timer -= fperiod;
+        if (timer <= 0.0) {
+            target_pos = pos_cmd - reverse_deg;
+            state = 3;
+        }
+    } else if (state == 3) {
+        pos_cmd -= lock_vel * fperiod;
+        if (pos_cmd <= target_pos) {
+            pos_cmd = target_pos;
+            current_pocket = pocket_number;
+            ready = 1;
+            state = 0;
+        }
+    }
+
+    prev_enable = enable;
+}

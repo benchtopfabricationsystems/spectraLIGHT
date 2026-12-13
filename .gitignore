@@ -4,3 +4,4 @@
 linuxcnc.nml
 position.txt
 nc_files/
+*.pref

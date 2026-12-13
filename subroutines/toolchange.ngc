@@ -1,46 +1,37 @@
 o<toolchange> sub
 
-#<cur_tool> = #<_current_tool>
-#<new_tool> = #<_selected_tool>
-
-o100 if [#<new_tool> LT 1 OR #<new_tool> GT 8]
-    (abort, Invalid tool number requested: must be 1 to 8)
+; Skip during GUI preview
+o100 if [#<_task> EQ 0]
+    o<toolchange> return
 o100 endif
 
-o105 if [#<new_tool> EQ #<cur_tool>]
-    o<toolchange> return
-o105 endif
+#<new_tool> = #<_selected_tool>
 
-o110 if [#<cur_tool> LT 1]
-    #<cur_tool> = 1
+; Validate tool number (1..8)
+o110 if [#<new_tool> LT 1 OR #<new_tool> GT 8]
+    (abort, Invalid tool number: must be between 1 and 8)
 o110 endif
 
-; --- Tuning Parameters ---
-#<deg_per_station> = 45.0
-#<overshoot_deg>   = 3.0
-#<reverse_deg>     = 3.45
-#<fwd_feed>        = 4800
-#<lock_feed>       = 360
+; Stop spindle before indexing
+M5
 
-#<stations> = [#<new_tool> - #<cur_tool>]
-o120 if [#<stations> LT 0]
-    #<stations> = [#<stations> + 8]
+; Guarantee a clean LOW->HIGH rising edge even after an interrupted macro
+M65 P0
+M68 E0 Q#<new_tool>
+G4 P0.05
+
+; Trigger turret index and wait for ratchet-atc.0.ready to be HIGH (L3)
+M64 P0
+G4 P0.1
+M66 P0 L3 Q15
+M65 P0
+
+o120 if [#5399 LT 0]
+    (abort, Turret tool change timed out)
 o120 endif
 
-#<fwd_move> = [[#<stations> * #<deg_per_station>] + #<overshoot_deg>]
-
-M5
-G91
-G61
-G1 A#<fwd_move> F#<fwd_feed>
-G4 P0.05
-G1 A[-#<reverse_deg>] F#<lock_feed>
-G90
-G64
-
+; Sync LinuxCNC active tool number
 M61 Q#<new_tool>
-#<nominal_deg> = [[#<new_tool> - 1] * #<deg_per_station>]
-G10 L20 P0 A#<nominal_deg>
 
 o<toolchange> endsub
 M2

@@ -28,18 +28,11 @@ net zpos-cmd <= joint.1.motor-pos-cmd  => stepgen-ninja.0.stepgen.1.command
 net zpos-fb  <= stepgen-ninja.0.stepgen.1.feedback => joint.1.motor-pos-fb
 net zenable  <= joint.1.amp-enable-out => stepgen-ninja.0.stepgen.1.enable
 
-# Joint 2: Turret ATC (GP6 Step, GP7 Dir)
-setp stepgen-ninja.0.stepgen.2.step-scale [JOINT_2]STEP_SCALE
-setp stepgen-ninja.0.stepgen.2.mode       0
-net apos-cmd <= joint.2.motor-pos-cmd  => stepgen-ninja.0.stepgen.2.command
-net apos-fb  <= stepgen-ninja.0.stepgen.2.feedback => joint.2.motor-pos-fb
-net aenable  <= joint.2.amp-enable-out => stepgen-ninja.0.stepgen.2.enable
 
 # Limits & Homing Inputs (GP8 X_LIMIT, GP9 Z_LIMIT, GP10 ATC_HOME)
 # Uncomment once physical switches are wired to J7 / U3 (use -not if NC switches read inverted)
 # net home-x   <= stepgen-ninja.0.input.gp8  => joint.0.home-sw-in joint.0.neg-lim-sw-in joint.0.pos-lim-sw-in
 # net home-z   <= stepgen-ninja.0.input.gp9  => joint.1.home-sw-in joint.1.neg-lim-sw-in joint.1.pos-lim-sw-in
-# net home-atc <= stepgen-ninja.0.input.gp10 => joint.2.home-sw-in
 
 # Spindle Speed PWM (GP1, 0 - 2500 RPM mapped to 0 - 4096) & Relay Enable (GP0)
 loadrt scale names=spindle-scale
@@ -67,3 +60,24 @@ net btn-feed-hold   <= stepgen-ninja.0.input.gp15-not => halui.program.pause
 # Tool Change Loopback
 net tool-change  <= iocontrol.0.tool-change  => iocontrol.0.tool-changed
 net tool-prepare <= iocontrol.0.tool-prepare => iocontrol.0.tool-prepared
+
+
+# --- 8-Station Ratchet Turret (ratchet_atc + stepgen.2 position mode) ---
+loadrt ratchet_atc
+loadrt conv_float_s32 names=atc-pocket-conv
+addf atc-pocket-conv servo-thread
+addf ratchet-atc.0   servo-thread
+
+
+# Stepgen 2 in Position Mode (deg) with holding torque whenever machine is ON
+setp stepgen-ninja.0.stepgen.2.step-scale 133.3333
+setp stepgen-ninja.0.stepgen.2.mode       0
+net atc-enable  <= halui.machine.is-on          => stepgen-ninja.0.stepgen.2.enable
+net atc-pos-cmd <= ratchet-atc.0.pos-cmd        => stepgen-ninja.0.stepgen.2.command
+net atc-pos-fb  <= stepgen-ninja.0.stepgen.2.feedback => ratchet-atc.0.pos-fb
+
+# G-code M6 handshake (M68 E0 = pocket, M64/M65 P0 = enable, M66 P0 = ready)
+net atc-pocket-flt <= motion.analog-out-00  => atc-pocket-conv.in
+net atc-pocket-s32 <= atc-pocket-conv.out   => ratchet-atc.0.pocket-number
+net atc-start      <= motion.digital-out-00 => ratchet-atc.0.enable
+net atc-ready      <= ratchet-atc.0.ready   => motion.digital-in-00
