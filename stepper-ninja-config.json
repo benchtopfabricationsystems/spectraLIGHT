@@ -1,0 +1,237 @@
+{
+  "board": "pico-w5500",
+  "format": "stepper-ninja",
+  "i2c": {
+    "buses": [],
+    "dacs": [],
+    "devices": [],
+    "enabled": false
+  },
+  "network": {
+    "gateway": "192.168.0.1",
+    "ip": "192.168.0.177",
+    "mac": "02:08:DC:12:34:56",
+    "port": 8888,
+    "subnet": "255.255.255.0",
+    "timeout": 1000000
+  },
+  "options": {
+    "encoder": "substep",
+    "pulse_width": 2500,
+    "pwm_frequency": 10000,
+    "run_from_ram": false,
+    "step_scale": 1000,
+    "timer": false
+  },
+  "pins": [
+    {
+      "channel": 0,
+      "gpio": 0,
+      "invert": 0,
+      "mode": "output",
+      "name": "Spindle Enable",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 1,
+      "invert": 0,
+      "mode": "pwm",
+      "name": "Spindle PWM",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 2,
+      "invert": 0,
+      "mode": "step",
+      "name": "X axis STEP",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 3,
+      "invert": 0,
+      "mode": "dir",
+      "name": "X axis DIR",
+      "pullup": 0
+    },
+    {
+      "channel": 1,
+      "gpio": 4,
+      "invert": 0,
+      "mode": "step",
+      "name": "Z axis STEP",
+      "pullup": 0
+    },
+    {
+      "channel": 1,
+      "gpio": 5,
+      "invert": 0,
+      "mode": "dir",
+      "name": "Z axis DIR",
+      "pullup": 0
+    },
+    {
+      "channel": 2,
+      "gpio": 6,
+      "invert": 0,
+      "mode": "step",
+      "name": "ATC STEP",
+      "pullup": 0
+    },
+    {
+      "channel": 2,
+      "gpio": 7,
+      "invert": 0,
+      "mode": "dir",
+      "name": "ATC DIR",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 8,
+      "invert": 0,
+      "mode": "input",
+      "name": "X Limit SW",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 9,
+      "invert": 0,
+      "mode": "input",
+      "name": "Z Limit SW",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 10,
+      "invert": 0,
+      "mode": "input",
+      "name": "ATC HOME SW",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 11,
+      "invert": 0,
+      "mode": "input",
+      "name": "E STOP",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 12,
+      "invert": 0,
+      "mode": "encoder_a",
+      "name": "Spindle ENC A",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 13,
+      "invert": 0,
+      "mode": "encoder_b",
+      "name": "Spindle ENC B",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 14,
+      "invert": 0,
+      "mode": "input",
+      "name": "Cycle Start",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 15,
+      "invert": 0,
+      "mode": "input",
+      "name": "Feed Hold",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 16,
+      "invert": 0,
+      "mode": "unused",
+      "name": "",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 17,
+      "invert": 0,
+      "mode": "unused",
+      "name": "",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 18,
+      "invert": 0,
+      "mode": "unused",
+      "name": "",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 19,
+      "invert": 0,
+      "mode": "unused",
+      "name": "",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 20,
+      "invert": 0,
+      "mode": "unused",
+      "name": "",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 21,
+      "invert": 0,
+      "mode": "unused",
+      "name": "",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 22,
+      "invert": 0,
+      "mode": "unused",
+      "name": "",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 26,
+      "invert": 0,
+      "mode": "unused",
+      "name": "",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 27,
+      "invert": 0,
+      "mode": "unused",
+      "name": "",
+      "pullup": 0
+    },
+    {
+      "channel": 0,
+      "gpio": 28,
+      "invert": 0,
+      "mode": "unused",
+      "name": "",
+      "pullup": 0
+    }
+  ],
+  "version": 2
+}
