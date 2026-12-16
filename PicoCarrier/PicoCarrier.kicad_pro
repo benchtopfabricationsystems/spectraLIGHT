@@ -683,7 +683,7 @@
         "uuid": "ec3f9190-8282-4299-8448-d5016dbbefc6"
       }
     ],
-    "used_designators": "#PWR1-13,A1,C1-3,H1-4,J1-10,R1,U1-3",
+    "used_designators": "#PWR1-13,5V_IN1,A1,C1-3,CONTROL_OUTPUT1,ENCODER_INPUT1,ENC_IN1,ENC_PWR1,E_STOP_IN1,H1-4,HOME_IN1,J1-10,PNL_BTN_IN1,R1,SIGNAL_IN1,SIGNAL_OUTPUT1,U1-3",
     "variants": []
   },
   "sheets": [
